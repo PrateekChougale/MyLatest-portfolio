@@ -7,38 +7,42 @@ import { Experience } from '../../../core/services/portfolio.service';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <section id="experience" class="section-padding experience-section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-subtitle">Career Journey</span>
-          <h2 class="section-title">Experience & <span class="gradient-text">Education</span></h2>
-          <p class="section-description">My professional background, positions held, and academic credentials.</p>
+    <section id="experience" class="py-20 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+          <p class="section-subtitle">CAREER & MILESTONES</p>
+          <h2 class="section-title">
+            Experience <span class="emerald-text">& Education</span>
+          </h2>
         </div>
 
-        <!-- Filter Toggle -->
+        <!-- Filter Tabs -->
         <div class="filter-tabs">
-          <button [class.active]="selectedType() === 'WORK'" (click)="setType('WORK')">
-            <i class="fa-solid fa-briefcase"></i> Work Experience
-          </button>
-          <button [class.active]="selectedType() === 'EDUCATION'" (click)="setType('EDUCATION')">
-            <i class="fa-solid fa-graduation-cap"></i> Education
-          </button>
+          <button [class.active]="selectedType() === 'ALL'" (click)="setType('ALL')">All Timeline</button>
+          <button [class.active]="selectedType() === 'WORK'" (click)="setType('WORK')">Work Experience</button>
+          <button [class.active]="selectedType() === 'EDUCATION'" (click)="setType('EDUCATION')">Education</button>
         </div>
 
-        <!-- Timeline -->
-        <div class="timeline">
+        <!-- Experience Cards List -->
+        <div class="timeline-list">
           @for (item of filteredExperience(); track item.title) {
-            <div class="timeline-item">
-              <div class="timeline-dot"><i class="fa-solid fa-circle"></i></div>
-              <div class="timeline-content glass-panel">
-                <span class="duration">
-                  <i class="fa-regular fa-calendar"></i>
-                  {{ item.startDate | date:'MMM yyyy' }} - {{ item.endDate ? (item.endDate | date:'MMM yyyy') : 'Present' }}
+            <div class="timeline-card bento-card">
+              <div class="card-top">
+                <span class="type-badge" [class.work]="item.type === 'WORK'">
+                  {{ item.type === 'WORK' ? 'Work Experience' : 'Education' }}
                 </span>
-                <h3 class="role">{{ item.title }}</h3>
-                <h4 class="org"><i class="fa-solid fa-building"></i> {{ item.organization }} <span class="loc" *ngIf="item.location">• {{ item.location }}</span></h4>
-                <p class="desc">{{ item.description }}</p>
+                <span class="date-badge">
+                  {{ formatDate(item.startDate) }} — {{ item.endDate ? formatDate(item.endDate) : 'Present' }}
+                </span>
               </div>
+
+              <h3 class="role-title">{{ item.title }}</h3>
+              <div class="org-location">
+                <span class="org-name"><i class="fa-solid fa-building"></i> {{ item.organization }}</span>
+                <span class="loc-name"><i class="fa-solid fa-location-dot"></i> {{ item.location }}</span>
+              </div>
+
+              <p class="role-desc">{{ item.description }}</p>
             </div>
           }
         </div>
@@ -46,127 +50,125 @@ import { Experience } from '../../../core/services/portfolio.service';
     </section>
   `,
   styles: [`
-    .experience-section {
-      position: relative;
+    .section-subtitle {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5em;
+      color: #6b7280;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: 2.75rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .emerald-text {
+      color: #10b981;
     }
 
     .filter-tabs {
       display: flex;
       justify-content: center;
-      gap: 12px;
-      margin-bottom: 60px;
+      gap: 0.75rem;
+      margin-bottom: 3.5rem;
+      flex-wrap: wrap;
 
       button {
-        padding: 12px 28px;
-        border-radius: 30px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-secondary);
-        font-weight: 600;
-        font-size: 0.95rem;
+        padding: 0.625rem 1.5rem;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #9ca3af;
+        font-weight: 900;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
         cursor: pointer;
-        transition: var(--transition-fast);
-        display: flex;
-        align-items: center;
-        gap: 8px;
+        transition: all 0.25s ease;
 
         &:hover {
-          background: rgba(255, 255, 255, 0.08);
-          color: var(--text-primary);
+          background: rgba(255, 255, 255, 0.1);
+          color: #ffffff;
         }
 
         &.active {
-          background: var(--gradient-main);
-          color: #fff;
+          background: #ffffff;
+          color: #000000;
           border-color: transparent;
-          box-shadow: 0 4px 20px var(--color-primary-glow);
         }
       }
     }
 
-    .timeline {
-      position: relative;
-      max-width: 800px;
-      margin: 0 auto;
-      padding-left: 30px;
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
 
-      &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 8px;
-        width: 2px;
-        background: var(--gradient-main);
+    .timeline-card {
+      padding: 2rem;
+      border-radius: 2rem;
+      background: rgba(17, 17, 17, 0.6);
+
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
       }
 
-      .timeline-item {
-        position: relative;
-        margin-bottom: 40px;
+      .type-badge {
+        font-size: 10px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        padding: 0.35rem 0.85rem;
+        border-radius: 9999px;
+        background: rgba(168, 85, 247, 0.15);
+        color: #a855f7;
 
-        .timeline-dot {
-          position: absolute;
-          left: -30px;
-          top: 20px;
-          transform: translateX(-50%);
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          background: var(--bg-dark);
-          border: 3px solid var(--color-primary);
-          color: var(--color-accent);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 0.5rem;
+        &.work {
+          background: rgba(16, 185, 129, 0.15);
+          color: #34d399;
         }
+      }
 
-        .timeline-content {
-          padding: 28px;
-          transition: var(--transition-normal);
+      .date-badge {
+        font-size: 11px;
+        font-weight: 700;
+        color: #6b7280;
+      }
 
-          &:hover {
-            transform: translateX(6px);
-            border-color: var(--color-primary);
-          }
+      .role-title {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: #ffffff;
+        margin-bottom: 0.5rem;
+      }
 
-          .duration {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--color-accent);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 10px;
-          }
+      .org-location {
+        display: flex;
+        gap: 1.5rem;
+        font-size: 0.85rem;
+        color: #9ca3af;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
 
-          .role {
-            font-size: 1.3rem;
-            margin-bottom: 6px;
-          }
-
-          .org {
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-            font-weight: 500;
-            margin-bottom: 14px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-
-            .loc {
-              color: var(--text-muted);
-            }
-          }
-
-          .desc {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-            line-height: 1.6;
-          }
+        i {
+          color: #34d399;
+          margin-right: 0.35rem;
         }
+      }
+
+      .role-desc {
+        color: #9ca3af;
+        font-size: 0.925rem;
+        line-height: 1.65;
       }
     }
   `]
@@ -174,13 +176,25 @@ import { Experience } from '../../../core/services/portfolio.service';
 export class ExperienceComponent {
   @Input() experienceData: Experience[] = [];
 
-  selectedType = signal<'WORK' | 'EDUCATION'>('WORK');
+  selectedType = signal<string>('ALL');
 
   filteredExperience = computed(() => {
-    return this.experienceData.filter(e => e.type === this.selectedType());
+    const type = this.selectedType();
+    if (type === 'ALL') return this.experienceData;
+    return this.experienceData.filter(e => e.type === type);
   });
 
-  setType(type: 'WORK' | 'EDUCATION') {
-    this.selectedType.set(type);
+  setType(t: string) {
+    this.selectedType.set(t);
+  }
+
+  formatDate(dateStr: string): string {
+    if (!dateStr) return '';
+    try {
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    } catch {
+      return dateStr;
+    }
   }
 }

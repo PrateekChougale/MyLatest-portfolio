@@ -6,65 +6,41 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <footer class="footer">
-      <div class="container footer-container">
-        <div class="footer-left">
-          <a href="#hero" class="footer-logo">Prateek<span class="dot">.</span></a>
-          <p>© {{ currentYear }} Prateek. Designed & Built with Angular & Spring Boot.</p>
-        </div>
+    <footer class="footer-wrap">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="copyright">
+          © {{ currentYear }} Prateek Chougale. Crafted with Angular & Java Spring Boot.
+        </p>
 
-        <div class="footer-right">
-          <a href="#hero" class="back-top-btn" title="Back to top">
-            <i class="fa-solid fa-arrow-up"></i>
-          </a>
+        <div class="footer-links">
+          <a href="#home">Back to top <i class="fa-solid fa-arrow-up"></i></a>
         </div>
       </div>
     </footer>
   `,
   styles: [`
-    .footer {
-      padding: 40px 0;
-      border-top: 1px solid var(--border-subtle);
-      background: var(--bg-dark);
+    .footer-wrap {
+      padding: 3rem 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(10, 10, 10, 0.95);
 
-      .footer-container {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 20px;
+      .copyright {
+        font-size: 0.85rem;
+        color: #6b7280;
       }
 
-      .footer-logo {
-        font-family: var(--font-heading);
-        font-size: 1.4rem;
-        font-weight: 800;
+      .footer-links {
+        a {
+          font-size: 0.8rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.15em;
+          color: #9ca3af;
+          transition: color 0.2s ease;
 
-        .dot { color: var(--color-accent); }
-      }
-
-      p {
-        color: var(--text-muted);
-        font-size: 0.88rem;
-        margin-top: 6px;
-      }
-
-      .back-top-btn {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: var(--transition-fast);
-
-        &:hover {
-          background: var(--gradient-main);
-          border-color: transparent;
-          transform: translateY(-4px);
+          &:hover {
+            color: #ffffff;
+          }
         }
       }
     }

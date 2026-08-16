@@ -1,4 +1,4 @@
-import { Component, Input, signal, computed } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Skill } from '../../../core/services/portfolio.service';
 
@@ -7,168 +7,215 @@ import { Skill } from '../../../core/services/portfolio.service';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <section id="skills" class="section-padding skills-section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-subtitle">My Expertise</span>
-          <h2 class="section-title">Skills & <span class="gradient-text">Technologies</span></h2>
-          <p class="section-description">Languages, frameworks, and tools I work with to craft high-quality software.</p>
-        </div>
+    <section id="skills" class="py-20 px-4 sm:px-6">
+      <div class="skills-wrapper bento-card">
+        <h2 class="skills-title">Technical Skills</h2>
 
-        <!-- Filter Tabs -->
-        <div class="filter-tabs">
-          <button [class.active]="selectedCategory() === 'ALL'" (click)="setCategory('ALL')">All</button>
-          <button [class.active]="selectedCategory() === 'BACKEND'" (click)="setCategory('BACKEND')">Backend</button>
-          <button [class.active]="selectedCategory() === 'FRONTEND'" (click)="setCategory('FRONTEND')">Frontend</button>
-          <button [class.active]="selectedCategory() === 'TOOLS'" (click)="setCategory('TOOLS')">Tools & DevOps</button>
-        </div>
-
-        <!-- Skills Grid -->
         <div class="skills-grid">
-          @for (skill of filteredSkills(); track skill.name) {
-            <div class="skill-card glass-panel">
-              <div class="skill-head">
-                <div class="skill-icon"><i class="fa-solid fa-code"></i></div>
-                <div class="skill-title">
-                  <h4>{{ skill.name }}</h4>
-                  <span class="category-badge">{{ skill.category }}</span>
+          <!-- Category 1: Languages -->
+          <div class="category-card">
+            <h3 class="category-heading">Languages</h3>
+            <div class="skills-badge-grid">
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-brands fa-java"></i>
                 </div>
-                <span class="percent">{{ skill.proficiency }}%</span>
+                <span class="skill-name">Java</span>
               </div>
-              <div class="progress-bar">
-                <div class="progress-fill" [style.width.%]="skill.proficiency"></div>
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-solid fa-code"></i>
+                </div>
+                <span class="skill-name">TypeScript</span>
+              </div>
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-brands fa-python"></i>
+                </div>
+                <span class="skill-name">Python</span>
+              </div>
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-solid fa-database"></i>
+                </div>
+                <span class="skill-name">SQL</span>
               </div>
             </div>
-          }
+          </div>
+
+          <!-- Category 2: Backend & Cloud -->
+          <div class="category-card">
+            <h3 class="category-heading">Backend & Cloud</h3>
+            <div class="skills-badge-grid">
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-solid fa-leaf"></i>
+                </div>
+                <span class="skill-name">Spring Boot</span>
+              </div>
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-solid fa-network-wired"></i>
+                </div>
+                <span class="skill-name">REST APIs</span>
+              </div>
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-brands fa-docker"></i>
+                </div>
+                <span class="skill-name">Docker</span>
+              </div>
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-brands fa-aws"></i>
+                </div>
+                <span class="skill-name">AWS</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category 3: Frontend & Frameworks -->
+          <div class="category-card">
+            <h3 class="category-heading">Frontend & UI</h3>
+            <div class="skills-badge-grid">
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-brands fa-angular"></i>
+                </div>
+                <span class="skill-name">Angular</span>
+              </div>
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-brands fa-js"></i>
+                </div>
+                <span class="skill-name">JavaScript</span>
+              </div>
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-brands fa-html5"></i>
+                </div>
+                <span class="skill-name">HTML5/SCSS</span>
+              </div>
+              <div class="skill-badge group">
+                <div class="icon-circle">
+                  <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <span class="skill-name">RxJS</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   `,
   styles: [`
-    .skills-section {
-      position: relative;
+    .skills-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      border-radius: 2.5rem;
+      padding: 2.5rem;
+      background: rgba(14, 14, 18, 0.35);
+      backdrop-filter: blur(30px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+
+      @media (min-width: 640px) {
+        padding: 3.5rem;
+      }
     }
 
-    .filter-tabs {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 50px;
-      flex-wrap: wrap;
+    .skills-title {
+      font-size: 2rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+      margin-bottom: 2.5rem;
 
-      button {
-        padding: 10px 24px;
-        border-radius: 30px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-secondary);
-        font-weight: 600;
-        font-size: 0.9rem;
-        cursor: pointer;
-        transition: var(--transition-fast);
-
-        &:hover {
-          background: rgba(255, 255, 255, 0.08);
-          color: var(--text-primary);
-        }
-
-        &.active {
-          background: var(--gradient-main);
-          color: #fff;
-          border-color: transparent;
-          box-shadow: 0 4px 20px var(--color-primary-glow);
-        }
+      @media (min-width: 768px) {
+        font-size: 2.5rem;
       }
     }
 
     .skills-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1.5rem;
+
+      @media (min-width: 768px) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
-    .skill-card {
-      padding: 24px;
-      transition: var(--transition-normal);
+    .category-card {
+      position: relative;
+      border-radius: 2rem;
+      padding: 1.75rem;
+      background: rgba(18, 18, 22, 0.45);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .category-heading {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      color: #ffffff;
+      margin-bottom: 1.5rem;
+    }
+
+    .skills-badge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .skill-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      border-radius: 1rem;
+      padding: 1.25rem 0.75rem;
+      background: rgba(28, 28, 28, 0.4);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s ease, border-color 0.25s ease;
 
       &:hover {
-        transform: translateY(-5px);
-        border-color: var(--color-primary);
-        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.15);
+        transform: translateY(-4px);
+        border-color: rgba(52, 211, 153, 0.4);
+
+        .icon-circle {
+          border-color: rgba(52, 211, 153, 0.6);
+          color: #34d399;
+        }
       }
 
-      .skill-head {
+      .icon-circle {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 9999px;
         display: flex;
         align-items: center;
-        gap: 16px;
-        margin-bottom: 16px;
-
-        .skill-icon {
-          width: 44px;
-          height: 44px;
-          border-radius: 12px;
-          background: rgba(34, 211, 238, 0.12);
-          color: var(--color-accent);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 1.2rem;
-        }
-
-        .skill-title {
-          flex: 1;
-
-          h4 {
-            font-size: 1.1rem;
-            margin: 0 0 2px 0;
-          }
-
-          .category-badge {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 600;
-          }
-        }
-
-        .percent {
-          font-family: var(--font-heading);
-          font-weight: 700;
-          color: var(--color-accent);
-          font-size: 1rem;
-        }
+        justify-content: center;
+        font-size: 1.25rem;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #e4e4e7;
+        transition: all 0.25s ease;
       }
 
-      .progress-bar {
-        width: 100%;
-        height: 6px;
-        background: rgba(255, 255, 255, 0.08);
-        border-radius: 3px;
-        overflow: hidden;
-
-        .progress-fill {
-          height: 100%;
-          background: var(--gradient-main);
-          border-radius: 3px;
-          transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+      .skill-name {
+        font-size: 11px;
+        font-weight: 700;
+        text-align: center;
+        color: #9ca3af;
       }
     }
   `]
 })
 export class SkillsComponent {
   @Input() skillsData: Skill[] = [];
-
-  selectedCategory = signal<string>('ALL');
-
-  filteredSkills = computed(() => {
-    const cat = this.selectedCategory();
-    if (cat === 'ALL') return this.skillsData;
-    return this.skillsData.filter(s => s.category === cat);
-  });
-
-  setCategory(cat: string) {
-    this.selectedCategory.set(cat);
-  }
 }

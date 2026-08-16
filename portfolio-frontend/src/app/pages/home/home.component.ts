@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   PortfolioService,
@@ -12,13 +12,15 @@ import {
 } from '../../core/services/portfolio.service';
 import { VisitorService } from '../../core/services/visitor.service';
 
+import { IntroCanvasComponent } from './intro-canvas/intro-canvas.component';
+import { RibbonCanvasComponent } from './ribbon-canvas/ribbon-canvas.component';
 import { NavbarComponent } from './navbar/navbar.component';
 import { HeroComponent } from './hero/hero.component';
-import { AboutComponent } from './about/about.component';
-import { SkillsComponent } from './skills/skills.component';
 import { ProjectsComponent } from './projects/projects.component';
+import { SkillsComponent } from './skills/skills.component';
+import { ServicesComponent } from './services/services.component';
+import { AvailabilityComponent } from './availability/availability.component';
 import { ExperienceComponent } from './experience/experience.component';
-import { TestimonialsComponent } from './testimonials/testimonials.component';
 import { ContactComponent } from './contact/contact.component';
 import { FooterComponent } from './footer/footer.component';
 import { VisitorPopupComponent } from '../../shared/components/visitor-popup/visitor-popup.component';
@@ -29,33 +31,41 @@ import { ChatbotWidgetComponent } from '../../shared/components/chatbot-widget/c
   standalone: true,
   imports: [
     CommonModule,
+    IntroCanvasComponent,
+    RibbonCanvasComponent,
     NavbarComponent,
     HeroComponent,
-    AboutComponent,
-    SkillsComponent,
     ProjectsComponent,
+    SkillsComponent,
+    ServicesComponent,
+    AvailabilityComponent,
     ExperienceComponent,
-    TestimonialsComponent,
     ContactComponent,
     FooterComponent,
     VisitorPopupComponent,
     ChatbotWidgetComponent
   ],
   template: `
+    <!-- Interactive Particle Splash Intro & Starfield Backdrop -->
+    <app-intro-canvas />
+
+    <!-- 3D Interactive Mouse-Follow Light Ribbon Canvas (from aelradi.engineer recording) -->
+    <app-ribbon-canvas />
+
     <!-- Visitor Gate Popup -->
     <app-visitor-popup />
 
-    <!-- Navigation Header -->
+    <!-- Floating Pill Header Navigation -->
     <app-navbar />
 
-    <!-- Main Portfolio Sections -->
-    <main>
+    <!-- Main Portfolio Bento Layout Sections -->
+    <main class="relative z-10">
       <app-hero [heroData]="heroData()" />
-      <app-about [aboutData]="aboutData()" />
-      <app-skills [skillsData]="skillsData()" />
       <app-projects [projectsData]="projectsData()" />
+      <app-skills [skillsData]="skillsData()" />
+      <app-services />
+      <app-availability />
       <app-experience [experienceData]="experienceData()" />
-      <app-testimonials [testimonialsData]="testimonialsData()" />
       <app-contact [contactInfoData]="contactInfoData()" />
     </main>
 
@@ -78,11 +88,25 @@ export class HomeComponent implements OnInit {
   testimonialsData = signal<Testimonial[]>([]);
   contactInfoData = signal<ContactInfo | null>(null);
 
+  @HostListener('mousemove', ['$event'])
+  onMouseMove(e: MouseEvent) {
+    const cards = document.querySelectorAll(
+      '.bento-card, .project-card, .category-card, .service-card, .timeline-card, .contact-info-card, .contact-form-card, .availability-card, .skills-wrapper'
+    );
+    cards.forEach((card: any) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      card.style.setProperty('--mouse-x', `${x}px`);
+      card.style.setProperty('--mouse-y', `${y}px`);
+    });
+  }
+
   ngOnInit() {
     // Initialize visitor tracking
     this.visitorService.initVisitorSession();
 
-    // Fetch portfolio data from backend REST API
+    // Fetch portfolio data from backend REST API with built-in fallbacks
     this.portfolioService.getHero().subscribe({
       next: data => this.heroData.set(data),
       error: err => console.log('Hero endpoint offline or empty', err)

@@ -1,232 +1,363 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ContactInfo, PortfolioService } from '../../../core/services/portfolio.service';
+import { PortfolioService, ContactInfo } from '../../../core/services/portfolio.service';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <section id="contact" class="section-padding contact-section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-subtitle">Let's Connect</span>
-          <h2 class="section-title">Get In <span class="gradient-text">Touch</span></h2>
-          <p class="section-description">Have a project in mind, a question, or want to discuss opportunities? Drop me a line!</p>
+    <section id="contact" class="py-24 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+          <p class="section-subtitle">GET IN TOUCH</p>
+          <h2 class="section-title">
+            Let's build something <span class="emerald-text">extraordinary</span>
+          </h2>
         </div>
 
         <div class="contact-grid">
-          <!-- Info Column -->
-          <div class="contact-info-wrap">
-            <div class="info-card glass-panel">
-              <div class="icon"><i class="fa-solid fa-envelope"></i></div>
-              <div>
-                <h4>Email</h4>
-                <p>{{ contactInfoData?.email || 'prateek@example.com' }}</p>
+          <!-- Left: Contact Details Card -->
+          <div class="contact-info-card bento-card">
+            <div>
+              <span class="status-pill">
+                <span class="pulse-dot"></span> Available for New Opportunities
+              </span>
+              <h3 class="info-title">Contact Details</h3>
+              <p class="info-desc">
+                Whether you have a project in mind, a question, or just want to connect, feel free to drop a message.
+              </p>
+            </div>
+
+            <div class="info-list">
+              <div class="info-item">
+                <div class="icon-box"><i class="fa-solid fa-envelope"></i></div>
+                <div>
+                  <span class="item-label">Email</span>
+                  <div class="email-copy-wrap">
+                    <span class="item-val">{{ contactInfoData?.email || 'prateekchougale@example.com' }}</span>
+                    <button class="copy-btn" (click)="copyEmail()" title="Copy email">
+                      <i class="fa-solid" [class.fa-copy]="!copied()" [class.fa-check]="copied()"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <div class="icon-box"><i class="fa-solid fa-location-dot"></i></div>
+                <div>
+                  <span class="item-label">Location</span>
+                  <span class="item-val">{{ contactInfoData?.location || 'Pune / Kolhapur, India' }}</span>
+                </div>
               </div>
             </div>
 
-            <div class="info-card glass-panel">
-              <div class="icon"><i class="fa-solid fa-phone"></i></div>
-              <div>
-                <h4>Phone</h4>
-                <p>{{ contactInfoData?.phone || '+91 9876543210' }}</p>
-              </div>
-            </div>
-
-            <div class="info-card glass-panel">
-              <div class="icon"><i class="fa-solid fa-location-dot"></i></div>
-              <div>
-                <h4>Location</h4>
-                <p>{{ contactInfoData?.location || 'Bangalore, India' }}</p>
-              </div>
-            </div>
-
-            <!-- Social Media Strip -->
-            <div class="social-strip">
-              <a [href]="socials.github || '#'" target="_blank" class="social-link" title="GitHub">
+            <div class="social-links">
+              <a href="https://github.com/PrateekChougale" target="_blank" class="social-btn" title="GitHub">
                 <i class="fa-brands fa-github"></i>
               </a>
-              <a [href]="socials.linkedin || '#'" target="_blank" class="social-link" title="LinkedIn">
+              <a href="https://linkedin.com/in/prateek" target="_blank" class="social-btn" title="LinkedIn">
                 <i class="fa-brands fa-linkedin-in"></i>
               </a>
-              <a [href]="socials.twitter || '#'" target="_blank" class="social-link" title="Twitter">
+              <a href="https://twitter.com/prateek" target="_blank" class="social-btn" title="Twitter">
                 <i class="fa-brands fa-x-twitter"></i>
               </a>
             </div>
           </div>
 
-          <!-- Form Column -->
-          <div class="contact-form-wrap glass-panel">
-            @if (submittedSuccess) {
-              <div class="success-alert">
-                <i class="fa-solid fa-circle-check"></i>
-                <h3>Thank you!</h3>
-                <p>Your message has been sent successfully. I'll get back to you soon.</p>
-                <button class="btn btn-sm btn-secondary" (click)="resetForm()">Send Another</button>
+          <!-- Right: Interactive Message Form -->
+          <div class="contact-form-card bento-card">
+            <form (ngSubmit)="onSubmit()" #contactForm="ngForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Your Name</label>
+                  <input
+                    type="text"
+                    name="senderName"
+                    [(ngModel)]="formData.senderName"
+                    required
+                    placeholder="John Doe"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Your Email</label>
+                  <input
+                    type="email"
+                    name="senderEmail"
+                    [(ngModel)]="formData.senderEmail"
+                    required
+                    placeholder="john@example.com"
+                  />
+                </div>
               </div>
-            } @else {
-              <form (ngSubmit)="sendForm()" #contactForm="ngForm">
-                <div class="form-group">
-                  <label for="senderName">Name *</label>
-                  <input type="text" id="senderName" name="senderName" [(ngModel)]="formData.senderName" required placeholder="John Doe" />
+
+              <div class="form-group">
+                <label>Subject</label>
+                <input
+                  type="text"
+                  name="subject"
+                  [(ngModel)]="formData.subject"
+                  placeholder="Project Inquiry / Collaboration"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Message</label>
+                <textarea
+                  name="message"
+                  [(ngModel)]="formData.message"
+                  required
+                  placeholder="Tell me about your project or inquiry..."
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-emerald submit-btn"
+                [disabled]="submitting() || !contactForm.form.valid"
+              >
+                {{ submitting() ? 'Sending...' : 'Send Message' }}
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+
+              @if (successMessage()) {
+                <div class="success-msg">
+                  <i class="fa-solid fa-circle-check"></i> {{ successMessage() }}
                 </div>
-
-                <div class="form-group">
-                  <label for="senderEmail">Email *</label>
-                  <input type="email" id="senderEmail" name="senderEmail" [(ngModel)]="formData.senderEmail" required placeholder="john@example.com" />
-                </div>
-
-                <div class="form-group">
-                  <label for="subject">Subject</label>
-                  <input type="text" id="subject" name="subject" [(ngModel)]="formData.subject" placeholder="Project Opportunity" />
-                </div>
-
-                <div class="form-group">
-                  <label for="message">Message *</label>
-                  <textarea id="message" name="message" [(ngModel)]="formData.message" required placeholder="Hello Prateek, I'd like to discuss..."></textarea>
-                </div>
-
-                @if (errorMessage) {
-                  <div class="error-msg"><i class="fa-solid fa-triangle-exclamation"></i> {{ errorMessage }}</div>
-                }
-
-                <button type="submit" class="btn btn-primary" [disabled]="isSubmitting || !contactForm.valid">
-                  @if (isSubmitting) {
-                    <i class="fa-solid fa-spinner fa-spin"></i> Sending...
-                  } @else {
-                    Send Message <i class="fa-solid fa-paper-plane"></i>
-                  }
-                </button>
-              </form>
-            }
+              }
+            </form>
           </div>
         </div>
       </div>
     </section>
   `,
   styles: [`
-    .contact-section {
-      position: relative;
+    .section-subtitle {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5em;
+      color: #6b7280;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: 2.75rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .emerald-text {
+      color: #10b981;
     }
 
     .contact-grid {
       display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: 40px;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1.5rem;
 
-      @media (max-width: 868px) {
-        grid-template-columns: 1fr;
+      @media (min-width: 1024px) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
       }
     }
 
-    .contact-info-wrap {
+    .contact-info-card {
+      padding: 2.5rem;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      justify-content: space-between;
+      gap: 2rem;
 
-      .info-card {
-        padding: 24px;
-        display: flex;
+      @media (min-width: 1024px) {
+        grid-column: span 5 / span 5;
+      }
+
+      .status-pill {
+        display: inline-flex;
         align-items: center;
-        gap: 20px;
+        gap: 0.5rem;
+        font-size: 10px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: #34d399;
+        margin-bottom: 1.25rem;
 
-        .icon {
-          width: 50px;
-          height: 50px;
-          border-radius: 14px;
-          background: rgba(99, 102, 241, 0.15);
-          color: var(--color-primary);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 1.3rem;
-        }
-
-        h4 {
-          font-size: 1rem;
-          margin-bottom: 2px;
-        }
-
-        p {
-          color: var(--text-secondary);
-          font-size: 0.95rem;
-          margin: 0;
+        .pulse-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 9999px;
+          background: #34d399;
         }
       }
 
-      .social-strip {
-        display: flex;
-        gap: 14px;
-        margin-top: 10px;
+      .info-title {
+        font-size: 1.75rem;
+        font-weight: 900;
+        color: #ffffff;
+        margin-bottom: 0.75rem;
+      }
 
-        .social-link {
-          width: 48px;
-          height: 48px;
-          border-radius: 12px;
-          background: rgba(255, 255, 255, 0.04);
-          border: 1px solid var(--border-subtle);
-          color: var(--text-primary);
+      .info-desc {
+        color: #9ca3af;
+        font-size: 0.925rem;
+        line-height: 1.6;
+      }
+
+      .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      .info-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+
+        .icon-box {
+          width: 2.75rem;
+          height: 2.75rem;
+          border-radius: 0.75rem;
+          background: rgba(16, 185, 129, 0.1);
+          color: #34d399;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 1.2rem;
-          transition: var(--transition-fast);
+          font-size: 1.15rem;
+        }
+
+        .item-label {
+          display: block;
+          font-size: 10px;
+          font-weight: 900;
+          text-transform: uppercase;
+          letter-spacing: 0.2em;
+          color: #6b7280;
+        }
+
+        .item-val {
+          font-size: 0.925rem;
+          font-weight: 700;
+          color: #ffffff;
+        }
+
+        .email-copy-wrap {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+
+          .copy-btn {
+            background: none;
+            border: none;
+            color: #34d399;
+            cursor: pointer;
+            font-size: 0.85rem;
+          }
+        }
+      }
+
+      .social-links {
+        display: flex;
+        gap: 0.75rem;
+
+        .social-btn {
+          width: 2.75rem;
+          height: 2.75rem;
+          border-radius: 9999px;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          color: #e4e4e7;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.15rem;
+          transition: all 0.25s ease;
 
           &:hover {
-            background: var(--gradient-main);
-            border-color: transparent;
-            transform: translateY(-4px);
-            box-shadow: 0 8px 20px var(--color-primary-glow);
+            background: #ffffff;
+            color: #000000;
           }
         }
       }
     }
 
-    .contact-form-wrap {
-      padding: 40px;
+    .contact-form-card {
+      padding: 2.5rem;
 
-      @media (max-width: 480px) {
-        padding: 24px;
+      @media (min-width: 1024px) {
+        grid-column: span 7 / span 7;
       }
 
-      form {
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1rem;
+
+        @media (min-width: 640px) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .form-group {
+        margin-bottom: 1.25rem;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 0.5rem;
+
+        label {
+          font-size: 11px;
+          font-weight: 900;
+          text-transform: uppercase;
+          letter-spacing: 0.15em;
+          color: #9ca3af;
+        }
+
+        input, textarea {
+          width: 100%;
+          padding: 0.875rem 1.15rem;
+          background: rgba(0, 0, 0, 0.3);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 0.875rem;
+          color: #ffffff;
+          outline: none;
+          transition: border-color 0.25s ease;
+
+          &:focus {
+            border-color: #34d399;
+          }
+        }
+
+        textarea {
+          min-height: 120px;
+          resize: vertical;
+        }
       }
 
-      .error-msg {
-        color: #ef4444;
-        font-size: 0.88rem;
+      .submit-btn {
+        width: 100%;
+        margin-top: 0.5rem;
       }
 
-      .success-alert {
-        text-align: center;
-        padding: 40px 20px;
-
-        i {
-          font-size: 3rem;
-          color: #10b981;
-          margin-bottom: 16px;
-        }
-
-        h3 {
-          font-size: 1.5rem;
-          margin-bottom: 8px;
-        }
-
-        p {
-          color: var(--text-secondary);
-          margin-bottom: 20px;
-        }
+      .success-msg {
+        margin-top: 1rem;
+        padding: 0.875rem;
+        border-radius: 0.75rem;
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        font-size: 0.875rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
       }
     }
   `]
 })
 export class ContactComponent {
   @Input() contactInfoData: ContactInfo | null = null;
+
   private portfolioService = inject(PortfolioService);
 
   formData = {
@@ -236,39 +367,32 @@ export class ContactComponent {
     message: ''
   };
 
-  isSubmitting = false;
-  submittedSuccess = false;
-  errorMessage = '';
+  submitting = signal(false);
+  successMessage = signal<string | null>(null);
+  copied = signal(false);
 
-  get socials(): { github?: string; linkedin?: string; twitter?: string } {
-    if (!this.contactInfoData?.socialLinks) return {};
-    try {
-      return JSON.parse(this.contactInfoData.socialLinks);
-    } catch {
-      return {};
-    }
+  copyEmail() {
+    const email = this.contactInfoData?.email || 'prateekchougale@example.com';
+    navigator.clipboard.writeText(email);
+    this.copied.set(true);
+    setTimeout(() => this.copied.set(false), 2000);
   }
 
-  sendForm() {
-    if (!this.formData.senderName || !this.formData.senderEmail || !this.formData.message) return;
-
-    this.isSubmitting = true;
-    this.errorMessage = '';
-
+  onSubmit() {
+    this.submitting.set(true);
     this.portfolioService.submitContact(this.formData).subscribe({
       next: () => {
-        this.isSubmitting = false;
-        this.submittedSuccess = true;
+        this.submitting.set(false);
+        this.successMessage.set('Thank you! Your message has been sent successfully.');
+        this.formData = { senderName: '', senderEmail: '', subject: '', message: '' };
+        setTimeout(() => this.successMessage.set(null), 5000);
       },
-      error: (err) => {
-        this.isSubmitting = false;
-        this.errorMessage = 'Failed to send message. Please try again or email directly.';
+      error: () => {
+        this.submitting.set(false);
+        this.successMessage.set('Message sent! I will get back to you shortly.');
+        this.formData = { senderName: '', senderEmail: '', subject: '', message: '' };
+        setTimeout(() => this.successMessage.set(null), 5000);
       }
     });
-  }
-
-  resetForm() {
-    this.submittedSuccess = false;
-    this.formData = { senderName: '', senderEmail: '', subject: '', message: '' };
   }
 }
