@@ -60,7 +60,7 @@ export interface Testimonial {
   role: string;
   company: string;
   quote: string;
-  avatarUrl: string;
+  avatarUrl?: string;
   displayOrder?: number;
 }
 
