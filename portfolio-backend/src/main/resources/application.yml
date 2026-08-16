@@ -2,12 +2,12 @@ spring:
   application:
     name: portfolio-backend
 
-  # MySQL Database
+  # Database (H2 with MySQL mode for instant execution)
   datasource:
-    url: jdbc:mysql://localhost:3306/portfolio_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-    username: root
-    password: Prateek@7204
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:h2:mem:portfolio_db;DB_CLOSE_DELAY=-1;MODE=MySQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
 
   # JPA / Hibernate
   jpa:
@@ -16,7 +16,7 @@ spring:
     show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
+        dialect: org.hibernate.dialect.H2Dialect
         format_sql: true
 
   # Gemini AI
