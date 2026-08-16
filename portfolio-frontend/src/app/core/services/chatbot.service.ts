@@ -2,6 +2,7 @@ import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { VisitorService } from './visitor.service';
+import { environment } from '../../../environments/environment';
 
 export interface ChatMessage {
   sender: 'user' | 'bot';
@@ -15,7 +16,7 @@ export interface ChatMessage {
 export class ChatbotService {
   private http = inject(HttpClient);
   private visitorService = inject(VisitorService);
-  private apiUrl = 'http://localhost:8080/api/public/chat';
+  private apiUrl = `${environment.apiUrl}/public/chat`;
 
   isOpen = signal<boolean>(false);
   sessionId = signal<number | null>(null);
@@ -57,7 +58,7 @@ export class ChatbotService {
         error: () => {
           const errorMsg: ChatMessage = {
             sender: 'bot',
-            text: "I'm having trouble connecting right now. Please feel free to reach out via the Contact form!",
+            text: "I'm having trouble connecting to the backend right now. Please feel free to reach out via the Contact form!",
             timestamp: new Date()
           };
           this.messages.update(msgs => [...msgs, errorMsg]);

@@ -1,6 +1,7 @@
 import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface Visitor {
   id?: number;
@@ -16,7 +17,7 @@ export interface Visitor {
 })
 export class VisitorService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080/api/public/visitors';
+  private apiUrl = `${environment.apiUrl}/public/visitors`;
 
   // Signals for reactive state
   visitorId = signal<number | null>(this.getStoredVisitorId());
