@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: portfolio-backend
+
+  # MySQL Database
+  datasource:
+    url: jdbc:mysql://localhost:3306/portfolio_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: Prateek@7204
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # JPA / Hibernate
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  # Gemini AI
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:your-gemini-api-key-here}
+        chat:
+          options:
+            model: gemini-2.5-flash
+
+# Server
+server:
+  port: 8080
+
+# JWT Configuration
+app:
+  jwt:
+    secret: PrateekPortfolioSecretKeyForJWTTokenGeneration2026MustBeLongEnough
+    expiration-ms: 86400000  # 24 hours
+
+# CORS
+  cors:
+    allowed-origins: http://localhost:4200

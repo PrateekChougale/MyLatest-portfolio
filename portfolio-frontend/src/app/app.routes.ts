@@ -1,0 +1,25 @@
+import { Routes } from '@angular/router';
+import { HomeComponent } from './pages/home/home.component';
+import { AdminLoginComponent } from './pages/admin/login/login.component';
+import { AdminDashboardComponent } from './pages/admin/dashboard/dashboard.component';
+import { authGuard } from './core/guards/auth.guard';
+
+export const routes: Routes = [
+  {
+    path: '',
+    component: HomeComponent
+  },
+  {
+    path: 'admin/login',
+    component: AdminLoginComponent
+  },
+  {
+    path: 'admin',
+    component: AdminDashboardComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: '**',
+    redirectTo: ''
+  }
+];

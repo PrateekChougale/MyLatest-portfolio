@@ -1,0 +1,33 @@
+# Java / Spring Boot
+portfolio-backend/target/
+portfolio-backend/.mvn/
+portfolio-backend/*.iml
+*.class
+*.jar
+*.war
+*.log
+
+# Angular
+portfolio-frontend/node_modules/
+portfolio-frontend/dist/
+portfolio-frontend/.angular/
+portfolio-frontend/.vscode/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment
+.env
+*.env.local
+
+# Gemini / Antigravity
+.gemini/
